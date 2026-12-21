@@ -176,42 +176,6 @@ capture.py -> decoder.py -> engine.py -> alerts.py -> report.py
  packets       dict          detectors    log          HTML and CSV
 ```
 
-## Questions for the defence
-
-**Why is time taken from the packet and not from `time.time()`?**
-A day of traffic in a PCAP is read in seconds. By the system clock all packets
-would fall into one window, and the thresholds would make no sense.
-
-**Why is SYN flood counted by (dst, dport) and not by src?**
-A flooder spoofs the source address. Each src would send only one packet, and the
-threshold would never be reached.
-
-**Why use the SYN to ACK ratio?**
-A popular website also receives many SYN packets. But a normal client finishes the
-handshake with an ACK, while a flooder does not.
-
-**What does `flags & 0x12 == 0x02` mean?**
-0x12 is the SYN and ACK bits together. The condition is true when SYN is set and
-ACK is not, that is, a client is opening a connection. Other bits do not matter.
-
-**How is memory protected?**
-Each table keeps at most `max_keys` entries, and when it overflows the least
-recently used entry is removed (LRU). The number of values inside one entry is
-limited too.
-
-**What does the HMAC chain protect against?**
-Each signature depends on the previous one, so without the key you cannot quietly
-change a line, delete one from the middle or swap lines. The chain does **not**
-notice cutting off the **end** of the log, and it does not help if the key is stolen.
-
-**Why `yaml.safe_load` and `html.escape`?**
-Plain `yaml.load` with an unsafe loader can run code from a file. Without `escape`,
-a string from the log could run a script in the browser (XSS).
-
-**Why `PcapReader` and not `rdpcap`?**
-`rdpcap` loads the whole file into memory, while `PcapReader` reads one packet at a
-time.
-
 ## Limitations
 
 - IPv4 only. All fragments except the first one are skipped.
