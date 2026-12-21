@@ -1,0 +1,13 @@
+# Traffic captures and logs may contain sensitive data
+*.pcap
+!samples/lab_demo.pcap
+*.pcapng
+alerts*.jsonl
+eve.json
+report.html
+report.csv
+
+.env
+__pycache__/
+.pytest_cache/
+.venv/

@@ -1,0 +1,37 @@
+# IDS rules. Tune the thresholds for your network: a lower threshold means more false alarms.
+
+settings:
+  cooldown_sec: 10    # write the same alert at most once per 10 seconds
+  max_keys: 10000     # how many entries each detector keeps (memory protection)
+
+rules:
+  - id: 1001
+    name: TCP port scan
+    type: portscan
+    window_sec: 10
+    threshold: 20            # different ports of one host
+    severity: medium
+    mitre: T1046
+
+  - id: 1002
+    name: Stealth TCP scan (NULL/FIN/Xmas)
+    type: stealth_scan       # no threshold: one packet is enough
+    severity: medium
+    mitre: T1046
+
+  - id: 1003
+    name: SYN flood
+    type: syn_flood
+    window_sec: 1
+    threshold: 200           # SYN packets per second to one dst:port
+    min_syn_ack_ratio: 3.0   # how many times SYN must outnumber ACK from clients
+    severity: high
+    mitre: T1498
+
+  - id: 1004
+    name: ICMP sweep
+    type: icmp_sweep
+    window_sec: 5
+    threshold: 10            # different hosts
+    severity: medium
+    mitre: T1018
